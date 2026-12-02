@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Operasional ebord — Ebson Bordir</title>
+  <style>
+    :root {
+      --bg: #f5f2eb;
+      --surface: #ffffff;
+      --surface-alt: #ede8dd;
+      --ink: #2b2620;
+      --muted: #6e6559;
+      --border: #dcd4c6;
+      --primary: #3f5e4b;
+      --primary-dark: #2e4637;
+      --accent: #b86b35;
+      --warn: #b54738;
+      --info: #3c5a72;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(43, 38, 32, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 84px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      opacity: 0.85;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-badge {
+      font-size: 0.7rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      color: #fff;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      opacity: 0.8;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      position: sticky;
+      top: 56px;
+      z-index: 25;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 6px 8px;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 8px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .nav-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .nav-tab .count-pill {
+      display: inline-block;
+      margin-left: 3px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    .nav-tab.active .count-pill {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Container */
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    /* Search & Filter Bar */
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar input,
+    .toolbar select {
+      flex: 1;
+      min-width: 140px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+
+    /* Section Header */
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 0 8px;
+      padding: 6px 10px;
+      background: var(--surface-alt);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--ink);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .cust-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .spk-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-antrian { background: #e8e2d5; color: #574e41; }
+    .badge-proses { background: #dce8f2; color: #244866; }
+    .badge-bordir { background: #e2ede6; color: #264d36; }
+    .badge-finishing { background: #f6e4d5; color: #7c4218; }
+    .badge-delivery { background: #d9efe3; color: #1f5c3a; }
+    .badge-urgent { background: #f8dcd8; color: #8c261a; }
+
+    /* Papan Keseluruhan Mobile-Friendly Rows (No Horizontal Scroll) */
+    .overview-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow);
+    }
+
+    .overview-line1 {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .overview-line2 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      font-size: 0.75rem;
+      background: var(--bg);
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+
+    .ov-label {
+      color: var(--muted);
+      display: block;
+      font-size: 0.67rem;
+    }
+
+    .ov-val {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Progress & Lusinan Info */
+    .progress-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 8px 0;
+      padding: 8px;
+      background: var(--bg);
+      border-radius: 8px;
+      font-size: 0.76rem;
+    }
+
+    .lusin-box {
+      font-size: 0.76rem;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: #f3efe6;
+      border-left: 3px solid var(--accent);
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .note-box {
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: #faf8f4;
+      padding: 6px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      border: 1px dashed var(--border);
+    }
+
+    /* Action Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-info { background: var(--info); color: #fff; }
+    .btn-outline { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+    .btn-danger { background: var(--warn); color: #fff; }
+
+    /* Floating Add Button */
+    .fab {
+      position: fixed;
+      right: 16px;
+      bottom: 18px;
+      z-index: 28;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 18px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(46, 70, 55, 0.35);
+      cursor: pointer;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 22, 18, 0.55);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 18px 18px 0 0;
+      padding: 16px;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.18);
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+      .modal-sheet { border-radius: 16px; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px dashed var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2b2620;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      z-index: 80;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <div class="brand-title">Operasional ebord</div>
+      <div class="brand-sub">Ebson Bordir • Alur Produksi</div>
+    </div>
+    <div class="header-actions">
+      <span id="syncStatus" class="sync-badge">Lokal</span>
+      <button class="icon-btn" onclick="syncFromCloud(true)">Sync</button>
+      <button class="icon-btn" onclick="openSettingsWithPin()">PIN / DB</button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs" id="navTabs">
+    <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview')">Papan Keseluruhan</button>
+    <button class="nav-tab" data-tab="produksi" onclick="switchTab('produksi')">Antrian & Mesin <span class="count-pill" id="cntProduksi">0</span></button>
+    <button class="nav-tab" data-tab="finishing" onclick="switchTab('finishing')">Finishing & Delivery <span class="count-pill" id="cntFinishing">0</span></button>
+    <button class="nav-tab" data-tab="arsip" onclick="switchTab('arsip')">Arsip & Log</button>
+  </nav>
+
+  <main id="appMain"></main>
+
+  <button class="fab" onclick="openNewSpkModal()">+ SPK Baru</button>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Generic Modal Container -->
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal-sheet" id="modalContent"></div>
+  </div>
+
+  <script>
+    /*****************************************************************
+     * KONFIGURASI & STATE OPERASIONAL EBORD (TANPA HARGA / TARIF)
+     *****************************************************************/
+    const MACHINES = ['LX1', 'LX2', 'LX3', 'AZURA', 'FH1', 'FH2'];
+    const FINISHING_STAFF = ['Nadia', 'Putri', 'Sabrina', 'Tasya'];
+    const DEFAULT_PIN_HASH = '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92'; // SHA-256 of "123456"
+
+    const STORAGE_KEYS = {
+      SPK: 'ebord_spk_active_v1',
+      ARCHIVE: 'ebord_spk_archive_v1',
+      LOG_BORDIR: 'ebord_log_bordir_v1',
+      LOG_FINISHING: 'ebord_log_finishing_v1',
+      LOG_REVISI: 'ebord_log_revisi_v1',
+      SCRIPT_URL: 'ebord_gas_url_v1',
+      PIN_HASH: 'ebord_pin_hash_v1'
+    };
+
+    let state = {
+      activeTab: 'overview',
+      searchQuery: '',
+      filterStage: 'ALL',
+      archiveYear: new Date().getFullYear().toString(),
+      archiveSearch: '',
+      archiveLimit: 25,
+      cloudArchiveCache: [],
+      spkList: [],
+      archiveList: [],
+      logBordir: [],
+      logFinishing: [],
+      logRevisi: [],
+      modalOpen: false,
+      hasUnsavedForm: false
+    };
+
+    /*****************************************************************
+     * INISIALISASI & ANTI-EXIT TOMBOL BACK HP
+     *****************************************************************/
+    document.addEventListener('DOMContentLoaded', () => {
+      loadLocalState();
+      if (!localStorage.getItem(STORAGE_KEYS.PIN_HASH)) {
+        localStorage.setItem(STORAGE_KEYS.PIN_HASH, DEFAULT_PIN_HASH);
+      }
+      render();
+      syncFromCloud(false);
+
+      // Tahan tombol Back HP agar tidak langsung keluar halaman saat modal/form terbuka
+      history.pushState({ ebordRoot: true }, '', location.href);
+      window.addEventListener('popstate', () => {
+        if (state.modalOpen) {
+          if (state.hasUnsavedForm) {
+            const ok = confirm('Isian belum disimpan. Tutup form ini?');
+            if (!ok) {
+              history.pushState({ ebordModal: true }, '', location.href);
+              return;
+            }
+          }
+          closeModal(true);
+          history.pushState({ ebordRoot: true }, '', location.href);
+        } else {
+          history.pushState({ ebordRoot: true }, '', location.href);
+          showToast('Gunakan menu tab di layar untuk berpindah');
+        }
+      });
+    });
+
+    function loadLocalState() {
+      state.spkList = JSON.parse(localStorage.getItem(STORAGE_KEYS.SPK) || '[]');
+      state.archiveList = JSON.parse(localStorage.getItem(STORAGE_KEYS.ARCHIVE) || '[]');
+      state.logBordir = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOG_BORDIR) || '[]');
+      state.logFinishing = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOG_FINISHING) || '[]');
+      state.logRevisi = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOG_REVISI) || '[]');
+
+      // Seed contoh awal jika benar-benar kosong
+      if (state.spkList.length === 0 && !localStorage.getItem('ebord_initialized')) {
+        const today = new Date().toISOString().slice(0, 10);
+        state.spkList = [
+          {
+            id: 'SPK-' + Date.now().toString().slice(-5),
+            tglMasuk: today,
+            tenggat: today,
+            customer: 'SMA Negeri 1 (Contoh)',
+            item: 'Kemeja Putih & Badge OSIS',
+            posisi: 'Dpn Kiri, Lengan Kanan',
+            qtyOrder: 120,
+            status: 'ANTRIAN',
+            mesin: '',
+            operator: '',
+            hasilBordir: 0,
+            hasilFinishing: 0,
+            catatan: 'Benang biru-putih sesuai standar'
+          }
+        ];
+        localStorage.setItem('ebord_initialized', '1');
+        saveLocalState();
+      }
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(STORAGE_KEYS.SPK, JSON.stringify(state.spkList));
+      localStorage.setItem(STORAGE_KEYS.ARCHIVE, JSON.stringify(state.archiveList));
+      localStorage.setItem(STORAGE_KEYS.LOG_BORDIR, JSON.stringify(state.logBordir.slice(-200)));
+      localStorage.setItem(STORAGE_KEYS.LOG_FINISHING, JSON.stringify(state.logFinishing.slice(-200)));
+      localStorage.setItem(STORAGE_KEYS.LOG_REVISI, JSON.stringify(state.logRevisi.slice(-200)));
+    }
+
+    /*****************************************************************
+     * KONEKSI GOOGLE SHEETS (GOOGLE APPS SCRIPT)
+     *****************************************************************/
+    function getScriptUrl() {
+      return (localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '').trim();
+    }
+
+    async function syncFromCloud(notify = false) {
+      const url = getScriptUrl();
+      const badge = document.getElementById('syncStatus');
+      if (!url) {
+        badge.textContent = 'Lokal';
+        return;
+      }
+      badge.textContent = 'Sync...';
+      try {
+        const res = await fetch(`${url}?action=getActive`);
+        const json = await res.json();
+        if (json.ok) {
+          state.spkList = json.spk || [];
+          state.logBordir = json.logBordir || [];
+          state.logFinishing = json.logFinishing || [];
+          state.logRevisi = json.logRevisi || [];
+          saveLocalState();
+          badge.textContent = 'Online';
+          render();
+          if (notify) showToast('Data tersinkron dengan Google Sheets');
+        } else {
+          badge.textContent = 'Offline';
+        }
+      } catch (err) {
+        badge.textContent = 'Offline';
+        if (notify) showToast('Gagal terhubung ke server, memakai cache lokal');
+      }
+    }
+
+    async function pushToCloud(payload) {
+      const url = getScriptUrl();
+      if (!url) return;
+      const badge = document.getElementById('syncStatus');
+      badge.textContent = 'Menyimpan...';
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        badge.textContent = 'Online';
+      } catch (e) {
+        badge.textContent = 'Offline';
+      }
+    }
+
+    async function fetchCloudArchive() {
+      const url = getScriptUrl();
+      if (!url) {
+        render();
+        return;
+      }
+      try {
+        const q = encodeURIComponent(state.archiveSearch);
+        const y = encodeURIComponent(state.archiveYear);
+        const res = await fetch(`${url}?action=getArchive&year=${y}&q=${q}&offset=0&limit=${state.archiveLimit}`);
+        const json = await res.json();
+        if (json.ok) {
+          state.cloudArchiveCache = json.items || [];
+          render();
+        }
+      } catch (e) {
+        showToast('Memuat arsip dari cache lokal');
+      }
+    }
+
+    /*****************************************************************
+     * UTILITAS HELPER & KALKULASI LUSINAN (KELIPATAN 12)
+     *****************************************************************/
+    function formatLusinInfo(qtyOrder, qtyDone) {
+      const order = Number(qtyOrder || 0);
+      const done = Number(qtyDone || 0);
+      const diff = done - order;
+      const lusinUtuh = Math.floor(done / 12);
+      const ecer = done % 12;
+
+      let statusText = '';
+      if (diff === 0) {
+        statusText = `Pas (${lusinUtuh} lusin)`;
+      } else if (diff < 0) {
+        const kurang = Math.abs(diff);
+        statusText = `Kurang ${kurang} pcs (${Math.floor(kurang / 12)} lsn ${kurang % 12} pcs)`;
+      } else {
+        statusText = `Lebih +${diff} pcs (${Math.floor(diff / 12)} lsn ${diff % 12} pcs)`;
+      }
+
+      return `Selesai: <b>${done} pcs</b> (${lusinUtuh} lsn ${ecer} pcs) • <b>${statusText}</b>`;
+    }
+
+    function getStageLabel(status, mesin) {
+      switch (status) {
+        case 'ANTRIAN': return { text: '01 / ANTRIAN', cls: 'badge-antrian' };
+        case 'ON_PROSES': return { text: `02 / ON PROSES (${mesin || '-'})`, cls: 'badge-proses' };
+        case 'SELESAI_BORDIR': return { text: '03 / SELESAI BORDIR', cls: 'badge-bordir' };
+        case 'FINISHING': return { text: '04 / FINISHING', cls: 'badge-finishing' };
+        case 'DELIVERY': return { text: '05 / DELIVERY', cls: 'badge-delivery' };
+        default: return { text: status, cls: 'badge-antrian' };
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
+    }
+
+    /*****************************************************************
+     * NAVIGASI & RENDER UTAMA
+     *****************************************************************/
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      if (tab === 'arsip' && getScriptUrl()) {
+        fetchCloudArchive();
+      }
+      render();
+    }
+
+    function updateCounters() {
+      const prodCount = state.spkList.filter(s => ['ANTRIAN', 'ON_PROSES', 'SELESAI_BORDIR'].includes(s.status)).length;
+      const finCount = state.spkList.filter(s => ['SELESAI_BORDIR', 'FINISHING', 'DELIVERY'].includes(s.status)).length;
+      document.getElementById('cntProduksi').textContent = prodCount;
+      document.getElementById('cntFinishing').textContent = finCount;
+    }
+
+    function render() {
+      updateCounters();
+      const main = document.getElementById('appMain');
+
+      if (state.activeTab === 'overview') {
+        main.innerHTML = renderOverviewTab();
+      } else if (state.activeTab === 'produksi') {
+        main.innerHTML = renderProduksiTab();
+      } else if (state.activeTab === 'finishing') {
+        main.innerHTML = renderFinishingTab();
+      } else if (state.activeTab === 'arsip') {
+        main.innerHTML = renderArsipTab();
+      }
+    }
+
+    /* 1. TAB PAPAN KESELURUHAN (MOBILE-FIRST TANPA GESER SAMPING) */
+    function renderOverviewTab() {
+      const q = state.searchQuery.toLowerCase();
+      const filtered = state.spkList.filter(s =>
+        s.customer.toLowerCase().includes(q) ||
+        s.item.toLowerCase().includes(q) ||
+        s.id.toLowerCase().includes(q)
+      );
+
+      let html = `
+        <div class="toolbar">
+          <input type="text" placeholder="Cari nama customer / item / kode SPK..." value="${escapeHtml(state.searchQuery)}"
+            oninput="state.searchQuery=this.value; render();" />
+        </div>
+        <div class="stage-header">
+          <span>PAPAN KESELURUHAN (${filtered.length} SPK AKTIF)</span>
+          <span>Ringkas HP</span>
+        </div>
+      `;
+
+      if (filtered.length === 0) {
+        return html + `<div class="empty-state">Belum ada SPK aktif yang sesuai pencarian.</div>`;
+      }
+
+      filtered.forEach(s => {
+        const st = getStageLabel(s.status, s.mesin);
+        html += `
+          <div class="overview-row">
+            <div class="overview-line1">
+              <div>
+                <div class="cust-name">${escapeHtml(s.customer)}</div>
+                <div class="spk-meta">${escapeHtml(s.item)} • ${escapeHtml(s.posisi)}</div>
+              </div>
+              <span class="badge ${st.cls}">${st.text}</span>
+            </div>
+            <div class="overview-line2">
+              <div><span class="ov-label">Tgl Masuk</span><span class="ov-val">${escapeHtml(s.tglMasuk)}</span></div>
+              <div><span class="ov-label">Qty Order</span><span class="ov-val">${s.qtyOrder} pcs</span></div>
+              <div><span class="ov-label">Tenggat</span><span class="ov-val">${escapeHtml(s.tenggat || '-')}</span></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-outline" onclick="openDetailModal('${s.id}')">Detail & Aksi</button>
+              <button class="btn btn-outline" onclick="openRevisiModal('${s.id}')">+ Revisi</button>
+            </div>
+          </div>
+        `;
+      });
+
+      return html;
+    }
+
+    /* 2. TAB ANTRIAN, ON PROSES (6 MESIN), & SELESAI BORDIR */
+    function renderProduksiTab() {
+      const antrian = state.spkList.filter(s => s.status === 'ANTRIAN');
+      const onProses = state.spkList.filter(s => s.status === 'ON_PROSES');
+      const selesaiBordir = state.spkList.filter(s => s.status === 'SELESAI_BORDIR');
+
+      let html = `
+        <div class="stage-header"><span>01 / ANTRIAN (${antrian.length})</span><span>Siap Naik Mesin</span></div>
+      `;
+      if (antrian.length === 0) {
+        html += `<div class="empty-state">Tidak ada antrian bordir saat ini.</div>`;
+      } else {
+        antrian.forEach(s => { html += renderSpkCard(s); });
+      }
+
+      html += `
+        <div class="stage-header"><span>02 / ON PROSES (${onProses.length})</span><span>${MACHINES.join(' • ')}</span></div>
+      `;
+      if (onProses.length === 0) {
+        html += `<div class="empty-state">Belum ada mesin yang sedang jalan.</div>`;
+      } else {
+        onProses.forEach(s => { html += renderSpkCard(s); });
+      }
+
+      html += `
+        <div class="stage-header"><span>03 / SELESAI BORDIR (${selesaiBordir.length})</span><span>Setoran & Lanjut Finishing</span></div>
+      `;
+      if (selesaiBordir.length === 0) {
+        html += `<div class="empty-state">Belum ada setoran selesai bordir.</div>`;
+      } else {
+        selesaiBordir.forEach(s => { html += renderSpkCard(s); });
+      }
+
+      return html;
+    }
+
+    /* 3. TAB FINISHING (KELIPATAN 12) & DELIVERY */
+    function renderFinishingTab() {
+      const siapFinishing = state.spkList.filter(s => s.status === 'SELESAI_BORDIR' || s.status === 'FINISHING');
+      const delivery = state.spkList.filter(s => s.status === 'DELIVERY');
+
+      let html = `
+        <div class="stage-header"><span>04 / FINISHING (${siapFinishing.length})</span><span>${FINISHING_STAFF.join(' • ')}</span></div>
+      `;
+      if (siapFinishing.length === 0) {
+        html += `<div class="empty-state">Tidak ada barang di antrian finishing.</div>`;
+      } else {
+        siapFinishing.forEach(s => { html += renderSpkCard(s); });
+      }
+
+      html += `
+        <div class="stage-header"><span>05 / DELIVERY (${delivery.length})</span><span>Siap Kirim / Ambil</span></div>
+      `;
+      if (delivery.length === 0) {
+        html += `<div class="empty-state">Belum ada barang di tahap Delivery.</div>`;
+      } else {
+        delivery.forEach(s => { html += renderSpkCard(s); });
+      }
+
+      return html;
+    }
+
+    function renderSpkCard(s) {
+      const st = getStageLabel(s.status, s.mesin);
+      const revCount = state.logRevisi.filter(r => r.spkId === s.id).length;
+
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="cust-name">${escapeHtml(s.customer)}</div>
+              <div class="spk-meta">${escapeHtml(s.id)} • ${escapeHtml(s.item)} (${escapeHtml(s.posisi)})</div>
+              <div class="spk-meta">Masuk: ${escapeHtml(s.tglMasuk)} | Tenggat: <b>${escapeHtml(s.tenggat || '-')}</b></div>
+            </div>
+            <span class="badge ${st.cls}">${st.text}</span>
+          </div>
+
+          <div class="progress-grid">
+            <div><span class="ov-label">Order</span><span class="ov-val">${s.qtyOrder} pcs</span></div>
+            <div><span class="ov-label">Hasil Bordir</span><span class="ov-val">${s.hasilBordir} pcs</span></div>
+            <div><span class="ov-label">Finishing</span><span class="ov-val">${s.hasilFinishing} pcs</span></div>
+          </div>
+
+          <div class="lusin-box">${formatLusinInfo(s.qtyOrder, s.hasilFinishing || s.hasilBordir)}</div>
+
+          ${s.operator ? `<div class="spk-meta" style="margin-bottom:6px;">Operator Aktif: <b>${escapeHtml(s.operator)}</b> (${escapeHtml(s.mesin)})</div>` : ''}
+          ${s.catatan ? `<div class="note-box">Catatan: ${escapeHtml(s.catatan)}</div>` : ''}
+          ${revCount > 0 ? `<div class="note-box" style="border-color:#b54738;color:#8c261a;">Ada ${revCount} catatan revisi tercatat</div>` : ''}
+
+          <div class="btn-row">
+            ${s.status === 'ANTRIAN' ? `
+              <button class="btn btn-primary" onclick="openAssignMachineModal('${s.id}')">Naik Mesin (On Proses)</button>
+            ` : ''}
+            ${s.status === 'ON_PROSES' ? `
+              <button class="btn btn-info" onclick="openAssignMachineModal('${s.id}')">Pindah Mesin / Operator</button>
+              <button class="btn btn-primary" onclick="openSelesaiBordirModal('${s.id}')">Selesai Bordir (Setor)</button>
+            ` : ''}
+            ${(s.status === 'SELESAI_BORDIR' || s.status === 'FINISHING') ? `
+              <button class="btn btn-accent" onclick="openFinishingModal('${s.id}')">Input Finishing</button>
+              <button class="btn btn-primary" onclick="moveToDelivery('${s.id}')">Lanjut Delivery</button>
+            ` : ''}
+            ${s.status === 'DELIVERY' ? `
+              <button class="btn btn-primary" onclick="completeDelivery('${s.id}')">Terkirim / Diambil (Arsipkan)</button>
+            ` : ''}
+            <button class="btn btn-outline" onclick="openRevisiModal('${s.id}')">Revisi</button>
+            <button class="btn btn-outline" onclick="openDetailModal('${s.id}')">Detail</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* 4. TAB ARSIP SPK (FILTER TAHUN & LOAD MORE) & LOG LAPORAN */
+    function renderArsipTab() {
+      const sourceArchive = getScriptUrl() && state.cloudArchiveCache.length > 0
+        ? state.cloudArchiveCache
+        : state.archiveList;
+
+      const currentYear = new Date().getFullYear();
+      const years = ['ALL'];
+      for (let y = currentYear; y >= currentYear - 5; y--) years.push(String(y));
+
+      const q = state.archiveSearch.toLowerCase();
+      const filtered = sourceArchive.filter(a => {
+        const matchYear = state.archiveYear === 'ALL' || String(a.tglMasuk || '').startsWith(state.archiveYear);
+        const matchQ = !q ||
+          String(a.customer).toLowerCase().includes(q) ||
+          String(a.item).toLowerCase().includes(q) ||
+          String(a.id).toLowerCase().includes(q);
+        return matchYear && matchQ;
+      });
+
+      const visible = filtered.slice(0, state.archiveLimit);
+
+      let html = `
+        <div class="toolbar">
+          <input type="text" placeholder="Cari arsip nama customer..." value="${escapeHtml(state.archiveSearch)}"
+            oninput="state.archiveSearch=this.value; render();" />
+          <select onchange="state.archiveYear=this.value; fetchCloudArchive();">
+            ${years.map(y => `<option value="${y}" ${state.archiveYear === y ? 'selected' : ''}>${y === 'ALL' ? 'Semua Tahun' : 'Tahun ' + y}</option>`).join('')}
+          </select>
+        </div>
+
+        <div class="stage-header">
+          <span>ARSIP SPK (${filtered.length})</span>
+          <span>Filter Tahun</span>
+        </div>
+      `;
+
+      if (visible.length === 0) {
+        html += `<div class="empty-state">Belum ada data arsip pada filter tahun/nama ini.</div>`;
+      } else {
+        visible.forEach(a => {
+          html += `
+            <div class="card">
+              <div class="card-top">
+                <div>
+                  <div class="cust-name">${escapeHtml(a.customer)}</div>
+                  <div class="spk-meta">${escapeHtml(a.id)} • ${escapeHtml(a.item)} (${escapeHtml(a.posisi)})</div>
+                  <div class="spk-meta">Masuk: ${escapeHtml(a.tglMasuk)} • Selesai: ${escapeHtml(a.tglSelesai || '-')}</div>
+                </div>
+                <span class="badge badge-delivery">SELESAI</span>
+              </div>
+              <div class="lusin-box">${formatLusinInfo(a.qtyOrder, a.hasilFinishing || a.hasilBordir)}</div>
+            </div>
+          `;
+        });
+
+        if (filtered.length > state.archiveLimit) {
+          html += `
+            <button class="btn btn-outline" style="width:100%;margin-bottom:14px;"
+              onclick="state.archiveLimit += 25; render();">
+              Muat Lebih Banyak (${filtered.length - state.archiveLimit} lagi)
+            </button>
+          `;
+        }
+      }
+
+      // Log Setoran Bordir Terbaru
+      html += `<div class="stage-header"><span>LOG SETORAN BORDIR TERBARU</span><span>${state.logBordir.length} catatan</span></div>`;
+      const recentB = [...state.logBordir].reverse().slice(0, 15);
+      if (recentB.length === 0) {
+        html += `<div class="empty-state">Belum ada log setoran bordir.</div>`;
+      } else {
+        recentB.forEach(l => {
+          html += `
+            <div class="card" style="padding:9px 12px;">
+              <div class="cust-name" style="font-size:0.86rem;">${escapeHtml(l.customer)} — +${l.qtySetor} pcs</div>
+              <div class="spk-meta">Mesin ${escapeHtml(l.mesin)} • Operator: <b>${escapeHtml(l.operator)}</b></div>
+            </div>
+          `;
+        });
+      }
+
+      // Log Finishing Terbaru
+      html += `<div class="stage-header"><span>LOG FINISHING TERBARU</span><span>${state.logFinishing.length} catatan</span></div>`;
+      const recentF = [...state.logFinishing].reverse().slice(0, 15);
+      if (recentF.length === 0) {
+        html += `<div class="empty-state">Belum ada log finishing.</div>`;
+      } else {
+        recentF.forEach(l => {
+          html += `
+            <div class="card" style="padding:9px 12px;">
+              <div class="cust-name" style="font-size:0.86rem;">${escapeHtml(l.customer)} — +${l.qtyFinish} pcs</div>
+              <div class="spk-meta">Petugas Finishing: <b>${escapeHtml(l.petugas)}</b></div>
+            </div>
+          `;
+        });
+      }
+
+      return html;
+    }
+
+    /*****************************************************************
+     * MODAL FORMS & AKSI OPERASIONAL
+     *****************************************************************/
+    function openModal(innerHtml, trackUnsaved = true) {
+      state.modalOpen = true;
+      state.hasUnsavedForm = trackUnsaved;
+      const backdrop = document.getElementById('modalBackdrop');
+      document.getElementById('modalContent').innerHTML = innerHtml;
+      backdrop.classList.add('open');
+      history.pushState({ ebordModal: true }, '', location.href);
+    }
+
+    function closeModal(fromPopState = false) {
+      state.modalOpen = false;
+      state.hasUnsavedForm = false;
+      document.getElementById('modalBackdrop').classList.remove('open');
+      if (!fromPopState && history.state && history.state.ebordModal) {
+        history.back();
+      }
+    }
+
+    /* Form SPK Baru */
+    function openNewSpkModal() {
+      const today = new Date().toISOString().slice(0, 10);
+      openModal(`
+        <div class="modal-header">
+          <div class="modal-title">Buat SPK Baru (Masuk Antrian)</div>
+          <button class="btn btn-outline" onclick="closeModal()">Tutup</button>
+        </div>
+        <div class="form-group">
+          <label>Nama Customer / Instansi *</label>
+          <input type="text" id="fCustomer" placeholder="Contoh: PT Maju Jaya / SDN 02" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Jenis Barang / Item *</label>
+            <input type="text" id="fItem" placeholder="Kemeja / Kaos / Topi / Badge" />
+          </div>
+          <div class="form-group">
+            <label>Qty Order (pcs) *</label>
+            <input type="number" id="fQty" min="1" placeholder="120" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Posisi Bordir *</label>
+          <input type="text" id="fPosisi" placeholder="Contoh: Dpn Kiri, Punggung, Lengan" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Tanggal Masuk</label>
+            <input type="date" id="fTglMasuk" value="${today}" />
+          </div>
+          <div class="form-group">
+            <label>Tenggat Waktu (Deadline)</label>
+            <input type="date" id="fTenggat" value="${today}" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Catatan Produksi / Benang / Kain Keras</label>
+          <textarea id="fCatatan" rows="2" placeholder="Instruksi khusus untuk operator & finishing..."></textarea>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="submitNewSpk()">Simpan ke Antrian</button>
+      `);
+    }
+
+    function submitNewSpk() {
+      const customer = document.getElementById('fCustomer').value.trim();
+      const item = document.getElementById('fItem').value.trim();
+      const qtyOrder = parseInt(document.getElementById('fQty').value, 10);
+      const posisi = document.getElementById('fPosisi').value.trim();
+      const tglMasuk = document.getElementById('fTglMasuk').value;
+      const tenggat = document.getElementById('fTenggat').value;
+      const catatan = document.getElementById('fCatatan').value.trim();
+
+      if (!customer || !item || !qtyOrder || !posisi) {
+        showToast('Lengkapi Nama Customer, Item, Qty, dan Posisi');
+        return;
+      }
+
+      const newSpk = {
+        id: 'SPK-' + Date.now().toString().slice(-6),
+        tglMasuk,
+        tenggat,
+        customer,
+        item,
+        posisi,
+        qtyOrder,
+        status: 'ANTRIAN',
+        mesin: '',
+        operator: '',
+        hasilBordir: 0,
+        hasilFinishing: 0,
+        catatan
+      };
+
+      state.spkList.unshift(newSpk);
+      saveLocalState();
+      pushToCloud({ action: 'upsertSpk', data: newSpk });
+      closeModal();
+      render();
+      showToast('SPK masuk ke 01 / ANTRIAN');
+    }
+
+    /* Naik Mesin / Pindah Mesin & Operator (Tanpa PIN) */
+    function openAssignMachineModal(spkId) {
+      const spk = state.spkList.find(s => s.id === spkId);
+      if (!spk) return;
+
+      openModal(`
+        <div class="modal-header">
+          <div class="modal-title">Atur Mesin & Operator</div>
+          <button class="btn btn-outline" onclick="closeModal()">Tutup</button>
+        </div>
+        <div class="spk-meta" style="margin-bottom:10px;"><b>${escapeHtml(spk.customer)}</b> • ${escapeHtml(spk.item)} (${spk.qtyOrder} pcs)</div>
+        <div class="form-group">
+          <label>Pilih Mesin Produksi</label>
+          <select id="mMesin">
+            ${MACHINES.map(m => `<option value="${m}" ${spk.mesin === m ? 'selected' : ''}>${m}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nama Operator Shift Ini *</label>
+          <input type="text" id="mOperator" value="${escapeHtml(spk.operator)}" placeholder="Ketik nama operator..." />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="submitAssignMachine('${spk.id}')">Simpan & Jalankan On Proses</button>
+      `);
+    }
+
+    function submitAssignMachine(spkId) {
+      const spk = state.spkList.find(s => s.id === spkId);
+      const mesin = document.getElementById('mMesin').value;
+      const operator = document.getElementById('mOperator').value.trim();
+
+      if (!operator) {
+        showToast('Isi nama operator terlebih dahulu');
+        return;
+      }
+
+      spk.status = 'ON_PROSES';
+      spk.mesin = mesin;
+      spk.operator = operator;
+      saveLocalState();
+      pushToCloud({ action: 'upsertSpk', data: spk });
+      closeModal();
+      render();
+      showToast(`On Proses di mesin ${mesin} (${operator})`);
+    }
+
+    /* Setoran Selesai Bordir (Tanpa PIN) */
+    function openSelesaiBordirModal(spkId) {
+      const spk = state.spkList.find(s => s.id === spkId);
+      if (!spk) return;
+      const sisa = Math.max(0, spk.qtyOrder - spk.hasilBordir);
+
+      openModal(`
+        <div class="modal-header">
+          <div class="modal-title">Setoran Selesai Bordir</div>
+          <button class="btn btn-outline" onclick="closeModal()">Tutup</button>
+        </div>
+        <div class="spk-meta" style="margin-bottom:10px;">
+          <b>${escapeHtml(spk.customer)}</b> • Order: ${spk.qtyOrder} pcs | Sudah Bordir: ${spk.hasilBordir} pcs
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Mesin</label>
+            <select id="bMesin">
+              ${MACHINES.map(m => `<option value="${m}" ${spk.mesin === m ? 'selected' : ''}>${m}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Operator Penyetor *</label>
+            <input type="text" id="bOperator" value="${escapeHtml(spk.operator)}" placeholder="Nama operator" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Jumlah Setoran Sesi Ini (pcs) *</label>
+          <input type="number" id="bQtySetor" min="1" value="${sisa > 0 ? sisa : 12}" />
+        </div>
+        <div class="form-group">
+          <label>Status Setelah Setor</label>
+          <select id="bNextStatus">
+            <option value="SELESAI_BORDIR">03 / Selesai Bordir (Siap Finishing)</option>
+            <option value="ON_PROSES">Masih Lanjut di Mesin (Setor Bertahap)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="submitSelesaiBordir('${spk.id}')">Simpan Setoran Bordir</button>
+      `);
+    }
+
+    function submitSelesaiBordir(spkId) {
+      const spk = state.spkList.find(s => s.id === spkId);
+      const mesin = document.getElementById('bMesin').value;
+      const operator = document.getElementById('bOperator').value.trim();
+      const qtySetor = parseInt(document.getElementById('bQtySetor').value, 10);
+      const nextStatus = document.getElementById('bNextStatus').value;
+
+      if (!operator || !qtySetor || qtySetor <= 0) {
+        showToast('Lengkapi nama operator dan jumlah setoran');
+        return;
+      }
+
+      spk.mesin = mesin;
+      spk.operator = operator;
+      spk.hasilBordir = Number(spk.hasilBordir || 0) + qtySetor;
+      spk.status = nextStatus;
+
+      const logEntry = {
+        logId: 'LB-' + Date.now(),
+        spkId: spk.id,
+        customer: spk.customer,
+        mesin,
+        operator,
+        qtySetor,
+        nextStatus
+      };
+      state.logBordir.push(logEntry);
+
+      saveLocalState();
+      pushToCloud({ action: 'logBordir', data: logEntry });
+      closeModal();
+      render();
+      showToast(`Setoran +${qtySetor} pcs oleh ${operator} tersimpan`);
+    }
+
+    /* Input Finishing Per Petugas & Kelipatan 12 (Tanpa PIN) */
+    function openFinishingModal(spkId) {
+      const spk = state.spkList.find(s => s.id === spkId);
+      if (!spk) return;
+      const sisa = Math.max(0, (spk.hasilBordir || spk.qtyOrder) - spk.hasilFinishing);
+
+      openModal(`
+        <div class="modal-header">
+          <div class="modal-title">Input Hasil Finishing</div>
+          <button class="btn btn-outline" onclick="closeModal()">Tutup</button>
+        </div>
+        <div class="lusin-box">${formatLusinInfo(spk.qtyOrder, spk.hasilFinishing)}</div>
+        <div class="form-group">
+          <label>Petugas Finishing *</label>
+          <select id="finPetugasSelect" onchange="document.getElementById('finPetugasCustom').style.display = this.value === 'LAINNYA' ? 'block' : 'none'">
+            ${FINISHING_STAFF.map(p => `<option value="${p}">${p}</option>`).join('')}
+            <option value="LAINNYA">+ Petugas Lainnya...</option>
+          </select>
+          <input type="text" id="finPetugasCustom" placeholder="Ketik nama petugas..." style="display:none;margin-top:6px;" />
+        </div>
+        <div class="form-group">
+          <label>Jumlah Selesai Finishing (pcs) *</label>
+          <input type="number" id="finQty" min="1" value="${sisa > 0 ? sisa : 12}" />
+        </div>
+        <div class="form-group">
+          <label>Status Tahap</label>
+          <select id="finNextStatus">
+            <option value="FINISHING">04 / Finishing (Masih Berjalan)</option>
+            <option value="DELIVERY">05 / Delivery (Siap Kirim / Ambil)</option>
+          </select>
+        </div>
+        <button class="btn btn-accent" style="width:100%;" onclick="submitFinishing('${spk.id}')">Simpan Hasil Finishing</button>
+      `);
+    }
+
+    function submitFinishing(spkId) {
+      const spk = state.spkList.find(s => s.id === spkId);
+      const sel = document.getElementById('finPetugasSelect').value;
+      const petugas = sel === 'LAINNYA'
+        ? document.getElementById('finPetugasCustom').value.trim()
+        : sel;
+      const qtyFinish = parseInt(document.getElementById('finQty').value, 10);
+      const nextStatus = document.getElementById('finNextStatus').value;
+
+      if (!petugas || !qtyFinish || qtyFinish <= 0) {
+        showToast('Pilih petugas dan isi jumlah selesai');
+        return;
+      }
+
+      spk.hasilFinishing = Number(spk.hasilFinishing || 0) + qtyFinish;
+      spk.status = nextStatus;
+
+      const logEntry = {
+        logId: 'LF-' + Date.now(),
+        spkId: spk.id,
+        customer: spk.customer,
+        petugas,
+        qtyFinish,
+        nextStatus
+      };
+      state.logFinishing.push(logEntry);
+
+      saveLocalState();
+      pushToCloud({ action: 'logFinishing', data: logEntry });
+      closeModal();
+      render();
+      showToast(`Finishing +${qtyFinish} pcs (${petugas}) dicatat`);
+    }
+
+    function moveToDelivery(spkId) {
+      const spk = state.spkList.find(s => s.id === spkId);
+      if (!spk) return;
+      spk.status = 'DELIVERY';
+      saveLocalState();
+      pushToCloud({ action: 'upsertSpk', data: spk });
+      render();
+      showToast('SPK dipindahkan ke 05 / DELIVERY');
+    }
+
+    function completeDelivery(spkId) {
+      const idx = state.spkList.findIndex(s => s.id === spkId);
+      if (idx === -1) return;
+      const spk = state.spkList[idx];
+      if (!confirm(`Tandai pesanan "${spk.customer}" sudah terkirim/diambil dan pindahkan ke Arsip SPK?`)) return;
+
+      const archived = {
+        ...spk,
+        status: 'DELIVERED',
+        tglSelesai: new Date().toISOString().slice(0, 10)
+      };
+
+      state.archiveList.unshift(archived);
+      state.spkList.splice(idx, 1);
+      saveLocalState();
+      pushToCloud({ action: 'archiveSpk', data: archived });
+      render();
+      showToast('Pesanan selesai & masuk Arsip SPK');
+    }
+
+    /* Form Catatan Revisi */
+    function openRevisiModal(spkId) {
+      const spk = state.spkList.find(s => s.id === spkId);
+      if (!spk) return;
+      const existing = state.logRevisi.filter(r => r.spkId === spkId);
+
+      openModal(`
+        <div class="modal-header">
+          <div class="modal-title">Catatan Revisi SPK</div>
+          <button class="btn btn-outline" onclick="closeModal()">Tutup</button>
+        </div>
+        <div class="spk-meta" style="margin-bottom:8px;"><b>${escapeHtml(spk.customer)}</b> • ${escapeHtml(spk.item)}</div>
+        ${existing.length > 0 ? `
+          <div class="note-box" style="margin-bottom:10px;">
+            <b>Riwayat Revisi:</b><br/>
+            ${existing.map(r => `• ${escapeHtml(r.keterangan)} (${escapeHtml(r.pelapor)})`).join('<br/>')}
+          </div>
+        ` : ''}
+        <div class="form-group">
+          <label>Keterangan Revisi *</label>
+          <textarea id="revKet" rows="3" placeholder="Jelaskan bagian yang direvisi (posisi, benang, jumlah, dll.)"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Pelapor</label>
+          <input type="text" id="revPelapor" placeholder="Admin / Mandor / Operator" />
+        </div>
+        <button class="btn btn-danger" style="width:100%;" onclick="submitRevisi('${spk.id}')">Simpan Catatan Revisi</button>
+      `);
+    }
+
+    function submitRevisi(spkId) {
+      const spk = state.spkList.find(s => s.id === spkId);
+      const keterangan = document.getElementById('revKet').value.trim();
+      const pelapor = document.getElementById('revPelapor').value.trim() || 'Tim';
+
+      if (!keterangan) {
+        showToast('Isi keterangan revisi dulu');
+        return;
+      }
+
+      const rev = {
+        revId: 'REV-' + Date.now(),
+        spkId: spk.id,
+        customer: spk.customer,
+        keterangan,
+        pelapor
+      };
+      state.logRevisi.push(rev);
+      saveLocalState();
+      pushToCloud({ action: 'logRevisi', data: rev });
+      closeModal();
+      render();
+      showToast('Catatan revisi disimpan');
+    }
+
+    /* Detail SPK + Aksi Hapus Ber-PIN */
+    function openDetailModal(spkId) {
+      const spk = state.spkList.find(s => s.id === spkId);
+      if (!spk) return;
+      const st = getStageLabel(spk.status, spk.mesin);
+
+      openModal(`
+        <div class="modal-header">
+          <div class="modal-title">Detail SPK</div>
+          <button class="btn btn-outline" onclick="closeModal()">Tutup</button>
+        </div>
+        <div class="card" style="box-shadow:none;">
+          <div class="card-top">
+            <div>
+              <div class="cust-name">${escapeHtml(spk.customer)}</div>
+              <div class="spk-meta">${escapeHtml(spk.id)}</div>
+            </div>
+            <span class="badge ${st.cls}">${st.text}</span>
+          </div>
+          <p class="spk-meta"><b>Item:</b> ${escapeHtml(spk.item)}</p>
+          <p class="spk-meta"><b>Posisi:</b> ${escapeHtml(spk.posisi)}</p>
+          <p class="spk-meta"><b>Qty Order:</b> ${spk.qtyOrder} pcs</p>
+          <p class="spk-meta"><b>Hasil Bordir:</b> ${spk.hasilBordir} pcs</p>
+          <p class="spk-meta"><b>Hasil Finishing:</b> ${spk.hasilFinishing} pcs</p>
+          <p class="spk-meta"><b>Mesin / Operator:</b> ${escapeHtml(spk.mesin || '-')} / ${escapeHtml(spk.operator || '-')}</p>
+          <p class="spk-meta"><b>Catatan:</b> ${escapeHtml(spk.catatan || '-')}</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-danger" style="width:100%;" onclick="deleteSpkWithPin('${spk.id}')">Hapus SPK (Butuh PIN)</button>
+        </div>
+      `, false);
+    }
+
+    /*****************************************************************
+     * KEAMANAN PIN (SHA-256 HASH UNTUK GITHUB) & PENGATURAN DATABASE
+     *****************************************************************/
+    async function sha256(message) {
+      const msgBuffer = new TextEncoder().encode(message);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function verifyPinPrompt() {
+      const input = prompt('Masukkan PIN Admin / Mandor:');
+      if (!input) return false;
+      const hashed = await sha256(input.trim());
+      const savedHash = localStorage.getItem(STORAGE_KEYS.PIN_HASH) || DEFAULT_PIN_HASH;
+      if (hashed !== savedHash) {
+        showToast('PIN salah!');
+        return false;
+      }
+      return true;
+    }
+
+    async function deleteSpkWithPin(spkId) {
+      const ok = await verifyPinPrompt();
+      if (!ok) return;
+      state.spkList = state.spkList.filter(s => s.id !== spkId);
+      saveLocalState();
+      pushToCloud({ action: 'deleteSpk', id: spkId });
+      closeModal();
+      render();
+      showToast('SPK berhasil dihapus');
+    }
+
+    async function openSettingsWithPin() {
+      const ok = await verifyPinPrompt();
+      if (!ok) return;
+
+      const currentUrl = getScriptUrl();
+      openModal(`
+        <div class="modal-header">
+          <div class="modal-title">Pengaturan Database & PIN</div>
+          <button class="btn btn-outline" onclick="closeModal()">Tutup</button>
+        </div>
+        <div class="form-group">
+          <label>Google Apps Script Web App URL</label>
+          <input type="url" id="cfgUrl" value="${escapeHtml(currentUrl)}" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="form-group">
+          <label>Ganti PIN Baru (Kosongkan jika tidak diubah)</label>
+          <input type="password" id="cfgNewPin" inputmode="numeric" placeholder="Masukkan PIN baru..." />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="saveSettings()">Simpan Pengaturan</button>
+      `);
+    }
+
+    async function saveSettings() {
+      const url = document.getElementById('cfgUrl').value.trim();
+      const newPin = document.getElementById('cfgNewPin').value.trim();
+
+      localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, url);
+      if (newPin) {
+        const newHash = await sha256(newPin);
+        localStorage.setItem(STORAGE_KEYS.PIN_HASH, newHash);
+      }
+
+      closeModal();
+      await syncFromCloud(true);
+      render();
+      showToast('Pengaturan tersimpan');
+    }
+  </script>
+</body>
+</html>
